@@ -1,0 +1,39 @@
+# Kits and deliverables are large binaries — version the scripts, not the meshes.
+# If you do want mesh history, use git-lfs rather than deleting these lines.
+*.stl
+*.obj
+*.3mf
+*.blend
+*.blend[0-9]*
+*.ply
+*.glb
+*.gltf
+*.zip
+*.rar
+*.7z
+*.gcode
+*.3mf.json
+
+# Renders and scratch
+*.png
+*.jpg
+/tmp/
+work/
+out_*/
+_superseded/
+_removed_*/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Kit folder is a symlink to ~/Documents/WARHAMMER/TaU on this machine.
+# Machine-specific path — do not track it.
+/TaU

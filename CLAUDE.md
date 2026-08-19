@@ -1,0 +1,113 @@
+# T'au 3D-print workshop
+
+Multi-part 3D-printable miniature kits (mostly Warhammer 40k T'au proxies), assembled,
+posed, scaled, based and print-prepped for a Bambu A2L (FDM). Kits live under `TaU/`,
+one folder per model.
+
+## Read before touching geometry
+
+1. `.claude/skills/stl-miniature-assembly/SKILL.md` — the working method. Loads
+   automatically, but read it properly the first time; §1 (collaboration loop) and
+   §5 (reinforcement) each encode mistakes that cost hours.
+2. `notes/` — one file per model, with what was built, what the deliverable is, and
+   what already went wrong. **Read the relevant model's note before starting work on
+   it.** See `notes/00-INDEX.md`.
+
+## The one rule that matters most
+
+**The user places. Claude does the mechanical work.** A human in Blender is far faster
+and more accurate at artistic placement than Claude guessing from renders. Do not try
+to pose parts blind by nudging angles and re-rendering. As soon as the question becomes
+"does this look right", hand it back.
+
+Claude's jobs: exact registration, mirroring, numeric seating/levelling, gap analysis,
+scale and base compliance, verified hidden reinforcement, verification renders.
+User's jobs: pose, artistic placement, what looks right.
+
+## Environment
+
+**First run on a machine, or anything broken: use the `workshop-setup` skill.** It
+drives the whole bootstrap — venv, dependencies, locating Blender, permissions, git
+hygiene, smoke test. Diagnose any time with:
+
+```bash
+python3 .claude/skills/workshop-setup/doctor.py
+```
+
+Once set up:
+
+- Python: `source .venv/bin/activate` at the start of each shell. Deps in
+  `requirements.txt` (trimesh, scipy, numpy, manifold3d, fast-simplification, matplotlib).
+- Blender: **call the user's real install**, not `pip install bpy`.
+  `scripts/blender.sh --background --python scripts/foo.py -- ARGS`.
+  Set `BLENDER_BIN` if the wrapper can't find it. This is what makes `.blend` readable.
+- Renders: `python3 scripts/render.py part.stl -o check.png --views front,back,side,iso`
+  then **open the PNG and actually look at it** before claiming anything works.
+
+Running locally means **no upload cap and no 2-minute job limit**. Work on the kit
+files at full resolution and in place. The decimate-to-fit habit in the older notes
+(Archerfish at 365k tris, Orca collapsed to 155k) was a delivery workaround, not a
+requirement — those were viewing proxies. Full-res printing always used the original
+kit parts.
+
+## Frame conventions
+
+**Z up, FRONT = +Y, model's RIGHT = +X.** State the frame in every render title.
+Confirm front/back from the geometry itself (face lenses and chest panelling vs engine
+intakes), never from assumption — getting this backwards has wasted real time here.
+
+T'au legs are **digitigrade**: knee leads forward, shin sweeps back, hoof planted with
+a heel spur trailing. A human-style forward knee bend reads instantly wrong.
+
+## Standing rules
+
+- **Measure before reinforcing.** Usually it is not needed. Erosion test first
+  (SKILL §5). Overlapping shells fuse fine in the slicer.
+- **Never add fillets to the Coldstar Commander again.** Measured: every joint neck is
+  ≥1.6 mm and there is essentially no hidden void at the seams. A previous round of
+  visible fillets was rejected by the user. See `notes/Coldstar-Commander-notes.md`.
+- **Never do a global morphological closing** to make fillets — it fills panel lines
+  and destroys surface detail.
+- **Boolean union fails on these kits** — parts are open shells, not closed volumes.
+  Multi-shell overlap slices fine. For a genuinely watertight solid, voxel-remesh, and
+  remember `mc.apply_transform(vg.transform)` (marching-cubes output is in voxel-index
+  units, not mm). Easy to forget; has been forgotten.
+- **To split a plate into figures: weld first (`process=True`), then isolate by
+  connected shell / nearest base-centroid. Never a bounding-box crop.** A 25 mm base is
+  wider than the per-figure X slot and staggered bases overlap — a crop slices bases and
+  arms. This produced one busted deliverable already.
+- **Paired parts must be true mirrors** (`apply_scale([-1,1,1])` + `.invert()`), not
+  rotated copies, and mirrored across the *body's* plane, not the world axis — posed
+  models have yaw. Users notice immediately.
+- **Base size is the regulated thing; model height is not.** Taller than stock is legal
+  (true line of sight makes a tall model easier to shoot — self-penalising).
+- **Verify base size by web search against the kit's own contents list**, not by
+  reasoning from a related unit. Commander ≠ Crisis; that exact mix-up caused a wrong
+  deliverable.
+
+### ⚠️ Unresolved discrepancy — check before the next Commander build
+
+`SKILL.md` §6 lists the T'au Commander (XV85/XV86 Coldstar) on a **60 mm** round base.
+`notes/Coldstar-Commander-notes.md` says **50 mm**. These contradict each other and one
+of them is wrong. Resolve it by searching the official kit contents before building or
+scaling any Commander, then correct whichever file is wrong and delete this section.
+
+## Keeping notes current
+
+After any build that produces a deliverable or teaches something, update the model's
+file in `notes/` — what was built, the exact output filename, and any dead end worth
+not repeating. These notes are the reason this project doesn't re-learn the same
+lessons; treat writing them as part of the task, not an afterthought. If a lesson is
+general rather than model-specific, put it in the skill instead.
+
+## Layout
+
+```
+CLAUDE.md                  this file
+.claude/skills/
+  stl-miniature-assembly/  the working method — read before touching geometry
+  workshop-setup/          environment bootstrap + doctor.py diagnostic
+notes/                     per-model build notes  <- read the relevant one first
+scripts/                   render.py, blender.sh, plus per-model build scripts
+TaU/                       the kits themselves (gitignored — large binaries)
+```

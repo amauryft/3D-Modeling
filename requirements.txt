@@ -1,0 +1,12 @@
+# Core geometry stack for STL kitbashing.
+trimesh>=4.0
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8          # painter's-algorithm renders (scripts/render.py)
+manifold3d>=2.3          # boolean ops, when they work at all
+fast-simplification>=0.1 # decimation for viewing proxies
+numpy-stl>=3.1           # occasional raw-STL work
+networkx>=3.0            # trimesh graph ops (split, connected components)
+rtree>=1.0               # trimesh spatial queries
+pillow>=10.0
+# NOT bpy — drive the user's real Blender via scripts/blender.sh instead.

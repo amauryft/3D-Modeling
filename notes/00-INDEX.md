@@ -24,3 +24,26 @@ Update it after any build that produces a deliverable or teaches something.
 - **Orca full-size** — `Orca_SHIP_socket.stl` is the whole 397 mm ship in one piece and
   only prints as-is scaled down. Full-size needs the belly socket cup as a separate
   glue-on adapter.
+
+## Skill provenance — four edits vs. the original assembly skill
+
+`.claude/skills/stl-miniature-assembly/SKILL.md` is the original working method with
+four environment-specific changes, made because those sections described the old
+sandbox rather than this machine. Everything else — the geometry recipes, the
+reinforcement method, the metrics-that-lie section, the base table — is untouched.
+**Worth a skim to confirm you agree with these before relying on them.**
+
+| § | Was | Now |
+|---|---|---|
+| §2 — `.blend` row | "cannot be read" | points at `scripts/blender.sh` to drive the real Blender |
+| §2 — 30 MB upload cap | a hard constraint | removed; the compact OBJ writer is kept as a nicety for git/sharing |
+| §2 — "uploads silently fail" | sandbox failure mode | replaced by a new §2.1 on headless Blender invocation |
+| §7 — performance limits | 0.32 mm voxel OOM, 2-minute bash cap | rewritten as RAM-bound guidance, old timings kept as reference points |
+
+Running locally there is **no upload cap and no 2-minute job limit** — work on kit files
+at full resolution and in place. The decimate-to-fit habit in the older notes
+(Archerfish at 365k tris, Orca collapsed to 155k) was a delivery workaround, not a
+requirement; those were viewing proxies. Full-res printing always used the original
+kit parts.
+
+*(Recorded here when `SETUP.md` was removed after bootstrap — original at git `166edf4`.)*

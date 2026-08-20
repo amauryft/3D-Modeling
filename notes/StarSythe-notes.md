@@ -585,7 +585,8 @@ longer exist on disk. **The repo never held any of them** — `TaU/` is gitignor
 | mirror + cannon tucked | `StarSythe_MIRRORED_ARMTUCK_50mmBASE.stl` | `1.5_claude_mirror-arm-tuck` |
 | mirror + both arms tucked | `StarSythe_MIRRORED_BOTHARMS_50mmBASE.stl` | `1.6_claude_both-arms-tuck` |
 | Coldstar head+neck part | — *(deleted)* | `1.7_claude_headneck-part` |
-| **mirror + both arms + no rock** | **`StarSythe_BOTHARMS_NOROCK_50mmBASE.stl`** | **`1.8_claude_both-arms-norock`** |
+| **mirror + both arms + no rock** | **`StarSythe_BOTHARMS_NOROCK_50mmBASE.stl`** | **`1.8_claude_both-arms-norock`** (+ `.glb`) |
+| plain mirror, slivers stripped | `StarSythe_MIRRORED_CLEAN_50mmBASE.stl` | `1.9_claude_mirror-sliver-cleanup` |
 
 **Deleted and existing nowhere** — rebuild from the scripts if wanted, each is one run:
 
@@ -625,3 +626,44 @@ features and for shells that cross it. On a hard-surface mech there always are.
 The user's own conclusion is the right one: cut the model at the correct place. Cutting is
 cheap and accurate when *they* do it in Blender, and every time that loop has been used
 here it has taken one pass.
+
+## ✅ Final print-readiness pass (2026-08-20)
+
+`scripts/starsythe_print_check.py FILE... --deep`. All published variants pass:
+base **49.9999 mm**, resting on **z = 0.000000**, every shell **attached**, and
+**0.0 mm³** of material thinner than a single 0.4 mm extrusion. Erosion gives **one
+fragment at a 0.8 mm neck** on every one — the whole model survives as a single connected
+mass when eroded by half a nozzle width.
+
+**No reinforcement, and none is possible.** The joints already exceed what beads would add,
+and the original build measured the ceiling: hidden crevice depth maxes at 1.03 mm on one
+arm, 0.94 mm on the other, with zero seats reaching 1.00 mm on the second. At the 0.50 mm
+hidden margin nothing above r ≈ 0.44 mm can be concealed. `starsythe_reinforce.py` stays
+unused on this model — seating replaced it and the erosion numbers say it held.
+
+**Watertightness is a red herring here.** Every variant reports `watertight False` with
+consistent winding and few or no open boundary edges. These kits are open shells by
+construction and slice correctly. What decides an FDM print is whether a shell is
+unattached and whether anything is thinner than the nozzle — neither is true of any file.
+
+### The checker lied twice before it was right
+
+Both times by judging attachment on **vertex count**:
+
+- a 256-face base lid, **98.5 % buried**, had only 128 verts inside and failed a flat
+  `> 200` threshold;
+- the 1.2 back tank was called LOOSE while the erosion test on the same file reported one
+  fragment at a **1.6 mm** neck. Measured properly, it overlaps by **0.75 mm** — nearly
+  two extrusion widths.
+
+Counts scale with local mesh density, so a correctly-overlapping but coarsely tessellated
+joint reads as loose. **Judge attachment by interpenetration depth** (≥ half an extrusion
+width), and treat a disagreement between two checks as a bug in one of them, not as a
+finding. The erosion test was right both times.
+
+### Sliver strip
+
+1.3 carried 13 degenerate shells (35 faces, largest extent 0.073 mm). Removed with
+`scripts/strip_slivers.py`, which refuses to drop any shell with real extent so it cannot
+quietly delete a small genuine part. Verified afterwards: extents and base **identical**,
+1,990,329 → 1,990,294 faces.

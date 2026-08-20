@@ -7,7 +7,7 @@ Update it after any build that produces a deliverable or teaches something.
 |---|---|---|---|
 | **Coldstar Commander** (XV86) | `Coldstar-Commander-notes.md` | ✅ finished — plates `Coldstar_PLATE1_body_60mm.stl` + `Coldstar_PLATE2_limbs.stl`; 92 mm variant `Commander_92mm_60mmBASE_CLEAN.stl` | **60 mm round** ✅ resolved |
 | **Pathfinder squad** ×10 | `Pathfinder-squad-notes.md` | ✅ finished — plates A + B, heads fixed, launcher & ions removed | 25 mm round |
-| **StarSythe** (Crisis-suit proxy) | `StarSythe-notes.md` | ✅ arms seated + scaled — `StarSythe_SEATED_50mmBASE.stl` | **50 mm round** ✅ resolved |
+| **StarSythe** (Crisis-suit proxy) | `StarSythe-notes.md` | ✅ arms seated + scaled — `StarSythe_SEATED_50mmBASE.stl`; variants: `StarSythe_REPOSED_TARGETLOCK_50mmBASE.stl`, `StarSythe_MIRRORED_50mmBASE.stl`, `StarSythe_MIRRORED_REPOSED_50mmBASE.stl`, `StarSythe_MIRRORED_ARMTUCK_50mmBASE.stl`, `StarSythe_MIRRORED_BOTHARMS_50mmBASE.stl`; **twist + no rock** `StarSythe_TWIST_NOROCK_50mmBASE.stl`; head swap parked (`StarSythe_HEAD_CLEAN_50mmBASE.stl`) | **50 mm round** ✅ resolved |
 | **Crisis Battlesuit** (XV8) | `CrisisBattlesuit-build-notes.md` | ✅ plate ready — `CrisisBattlesuit_FULL_plate.stl` | 50 mm round |
 | **Archerfish** (XV88 Broadside) | `Archerfish-assembly-notes.md` | ✅ assembled, shoulder rail rifles | not recorded |
 | **Orca / Scorpionfish** dropship | `Orca-assembly-notes.md` | ✅ assembled + base/socket | 120×92 mm oval |

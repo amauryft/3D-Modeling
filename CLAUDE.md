@@ -76,6 +76,15 @@ a heel spur trailing. A human-style forward knee bend reads instantly wrong.
   connected shell / nearest base-centroid. Never a bounding-box crop.** A 25 mm base is
   wider than the per-figure X slot and staggered bases overlap — a crop slices bases and
   arms. This produced one busted deliverable already.
+- **Welded geometry: delete or deform, never cut-and-repose.** These kits are hollow
+  shells with no interior, so any cut opens a mouth on *both* sides and closing it means
+  inventing geometry — a collar, a cap, a lid. Every invention reads as one (StarSythe
+  shoulder: four passes, all rejected; see `notes/StarSythe-notes.md`). What *does* work
+  on welded geometry: **deleting** a feature and plugging the scar (the StarSythe rock,
+  one pass, invisible), **deforming** it with a graded transform that cuts nothing (the
+  15° torso twist), and measuring anything at all. The test is whether the operation
+  creates a new open boundary. If a welded part must be *moved*, the user cuts it in
+  Blender and hands it back — then Claude seats, verifies and print-preps it.
 - **Paired parts must be true mirrors** (`apply_scale([-1,1,1])` + `.invert()`), not
   rotated copies, and mirrored across the *body's* plane, not the world axis — posed
   models have yaw. Users notice immediately.

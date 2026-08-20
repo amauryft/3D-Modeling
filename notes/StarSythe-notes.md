@@ -580,7 +580,7 @@ longer exist on disk. **The repo never held any of them** — `TaU/` is gitignor
 |---|---|---|
 | seated + scaled (1.1 baseline) | `StarSythe_SEATED_50mmBASE.stl` | `StarSythe_1.1_claude_seat-and-scale.stl` |
 | target-lock repose | `StarSythe_REPOSED_TARGETLOCK_50mmBASE.stl` | `1.2_claude_repose-target-lock` |
-| plain mirror | `StarSythe_MIRRORED_50mmBASE.stl` | `1.3_claude_mirror-x` |
+| plain mirror | `StarSythe_MIRRORED_50mmBASE.stl` | ~~`1.3_claude_mirror-x`~~ deleted — superseded by 1.9 |
 | mirror + arm shift | `StarSythe_MIRRORED_REPOSED_50mmBASE.stl` | `1.4_claude_mirror-repose` |
 | mirror + cannon tucked | `StarSythe_MIRRORED_ARMTUCK_50mmBASE.stl` | `1.5_claude_mirror-arm-tuck` |
 | mirror + both arms tucked | `StarSythe_MIRRORED_BOTHARMS_50mmBASE.stl` | `1.6_claude_both-arms-tuck` |

@@ -569,3 +569,32 @@ comes free at **z 46.0** (798 mm³, x 4.5…23.0) and is still fused at z 45.5. 
 
 Dropped at the user's call: not cost-effective. The general rule went into `CLAUDE.md` —
 delete or deform welded geometry, never cut-and-repose it.
+
+## 📋 Deliverables — what exists, as of 2026-08-20
+
+The user cleared out the local folder after the session, so several models built above no
+longer exist on disk. **The repo never held any of them** — `TaU/` is gitignored and
+`git ls-files` shows zero STLs — so nothing needed removing from git. Only this table did.
+
+| model | local `TaU/starsythe/` | Drive `TAU ARMY/StarSythe/` |
+|---|---|---|
+| seated + scaled (1.1 baseline) | `StarSythe_SEATED_50mmBASE.stl` | `StarSythe_1.1_claude_seat-and-scale.stl` |
+| target-lock repose | `StarSythe_REPOSED_TARGETLOCK_50mmBASE.stl` | `1.2_claude_repose-target-lock` |
+| plain mirror | `StarSythe_MIRRORED_50mmBASE.stl` | `1.3_claude_mirror-x` |
+| mirror + arm shift | `StarSythe_MIRRORED_REPOSED_50mmBASE.stl` | `1.4_claude_mirror-repose` |
+| mirror + cannon tucked | `StarSythe_MIRRORED_ARMTUCK_50mmBASE.stl` | `1.5_claude_mirror-arm-tuck` |
+| mirror + both arms tucked | `StarSythe_MIRRORED_BOTHARMS_50mmBASE.stl` | `1.6_claude_both-arms-tuck` |
+| Coldstar head+neck part | — *(deleted)* | `1.7_claude_headneck-part` |
+| **mirror + both arms + no rock** | **`StarSythe_BOTHARMS_NOROCK_50mmBASE.stl`** | **`1.8_claude_both-arms-norock`** |
+
+**Deleted and existing nowhere** — rebuild from the scripts if wanted, each is one run:
+
+| gone | rebuild with |
+|---|---|
+| cannon 25° down, pre-twist | `starsythe_mirror_arm_tuck.py --arm cannon --lower 25 --close 0` |
+| 15° torso twist (+ cannon down, + no rock) | `starsythe_torso_twist.py`, then the arm and rock scripts |
+| head placement cleaned up | `starsythe_head_cleanup.py` — **needs the user's placed file**, which is still on Drive |
+| raised-arm-down experiments | `starsythe_raised_arm_down.py` — abandoned, see the section above |
+
+The rock removal is lineage-independent: the rock sits below z 11 and nothing above z 28
+ever moved it, so the same seed (−10.2, −12.9) and disc top (z 4.25) work on any of these.

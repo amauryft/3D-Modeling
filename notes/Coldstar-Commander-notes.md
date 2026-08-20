@@ -23,8 +23,9 @@ or if the enlarged disc would overlap a neighbouring part.
 
 ## ✅ 92 mm variant — print-checked and base-fixed (2026-08-19)
 
-**Deliverable: `TaU/coldstar_print/Commander_92mm_60mmBASE_FIXED.stl`**
-On Drive as **`TAU ARMY/Commander/Commander_1.1_claude_base-fix.stl`**. — 612,379 faces,
+**Deliverable: `TaU/coldstar_print/Commander_92mm_60mmBASE_CLEAN.stl`** (base fix + sliver cleanup).
+Intermediate `Commander_92mm_60mmBASE_FIXED.stl` is the base fix alone.
+On Drive as `Commander_1.1_claude_base-fix.stl` and **`Commander_1.2_claude_sliver-cleanup.stl`**. — 612,379 faces,
 68.56 × 88.40 × **91.65 mm**, resting on Z = 0.
 Source was the user's own Blender export `~/Downloads/Commander_92mm_60mmBASE.stl` (92.00 mm).
 Build script: `scripts/commander_92mm_base_fix.py`.
@@ -59,8 +60,34 @@ count shells whose XY extents are within a few mm of the target base diameter.
 - Thin members reappear as separate crumbs at 2.4 mm erosion (barrels, wing tips, hands) —
   design-inherent, print with good supports rather than thickening.
 - Stable: centre of mass 4.97 mm off base centre, base radius 30 mm.
-- **Still carries ~3,270 sliver shells ≤50 faces** (513 of them ≤8 faces) from the export.
-  Harmless material-wise; Bambu Studio may warn. Not cleaned — only the sub-base ones were.
+### Sliver cleanup — `Commander_92mm_60mmBASE_CLEAN.stl` (final)
+On Drive as **`TAU ARMY/Commander/Commander_1.2_claude_sliver-cleanup.stl`**.
+611,338 faces. Script: `scripts/commander_92mm_sliver_cleanup.py`.
+
+Removed **541 shells of ≤8 faces (1,041 faces, 0.170% of the model)** — export debris:
+largest members are single floating triangles, two have a literally zero dimension, 460
+of 541 are under 0.2 mm in their smallest dimension, only 4 are watertight. None can
+print; they only make the slicer emit non-manifold warnings.
+
+**Do not widen the threshold past 8 faces.** The 9–50 face band (2,775 shells) looks like
+junk by count but is *real detail* — median span 1.63 mm, 2,419 of them over 1 mm across,
+clustered around (25, −1, 53), i.e. the hand and weapon. An earlier framing of this
+cleanup called all ~3,270 sub-50-face shells slivers; deleting them would have destroyed
+weapon geometry. Always check span, not just face count.
+
+**Two traps found while writing this, both worth remembering:**
+1. **Never `split()` + `concatenate` to filter shells.** On a mesh this non-manifold,
+   `split()` hands the same face to more than one shell (its shell face-counts sum to
+   *more* than the mesh has), so rebuilding from the kept shells re-welds into a
+   different mesh — the first attempt left 44 slivers behind and lost 45 extra faces.
+   Mask faces on the original instead:
+   `trimesh.graph.connected_components(m.face_adjacency, nodes=np.arange(len(m.faces)))`
+   then `update_faces(mask)`.
+2. **Do not verify by comparing shell sizes before/after.** Deleting faces renumbers
+   vertices, and the connected-component grouping legitimately reshuffles on a
+   non-manifold mesh — parts that graphed separately can graph as one, with no geometry
+   change at all. That false alarm read as "a real part changed". Verify instead that
+   the retained triangles are bit-identical: `np.array_equal(m.triangles[mask], out.triangles)`.
 
 ## ⚠️ KEY FINDING: this model did NOT need reinforcement — the joints were already solid
 Measured, not assumed. **Do not add fillets to this model again.**

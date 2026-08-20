@@ -5,7 +5,7 @@ Update it after any build that produces a deliverable or teaches something.
 
 | Model | Note | Status | Base |
 |---|---|---|---|
-| **Coldstar Commander** (XV86) | `Coldstar-Commander-notes.md` | ✅ finished — print plate `Coldstar_PLATE1_body_60mm.stl` + `Coldstar_PLATE2_limbs.stl` | **60 mm round** ✅ resolved |
+| **Coldstar Commander** (XV86) | `Coldstar-Commander-notes.md` | ✅ finished — plates `Coldstar_PLATE1_body_60mm.stl` + `Coldstar_PLATE2_limbs.stl`; 92 mm variant `Commander_92mm_60mmBASE_CLEAN.stl` | **60 mm round** ✅ resolved |
 | **Pathfinder squad** ×10 | `Pathfinder-squad-notes.md` | ✅ finished — plates A + B, heads fixed, launcher & ions removed | 25 mm round |
 | **StarSythe** (Crisis-suit proxy) | `StarSythe-notes.md` | ✅ arms seated + scaled — `StarSythe_SEATED_50mmBASE.stl` | **50 mm round** ✅ resolved |
 | **Crisis Battlesuit** (XV8) | `CrisisBattlesuit-build-notes.md` | ✅ plate ready — `CrisisBattlesuit_FULL_plate.stl` | 50 mm round |

@@ -5,6 +5,63 @@
 ## ✅ FINISHED — **`Commander_HIDDEN_REINFORCED.stl`** (87.0 mm, 612,865 faces, 29.2 MB)
 Final file. Built from the user's own Blender assembly (`Commander ready.stl`) — user placed the entire model. Claude added only strictly-internal reinforcement.
 
+## ✅ Print deliverable on this machine — `coldstar_print/`
+Two-plate ball-and-socket kit at **32% of source scale**, 33 parts, both plates fit the A2L.
+- `Coldstar_PLATE1_body.stl` — 13 pieces + base. **Superseded: has the wrong 50 mm base.**
+- **`Coldstar_PLATE1_body_60mm.stl`** — same plate with the correct **60 mm** base. 232,816 tris,
+  210.8 × 114.8 × 47.4 mm. **This is the one to print.**
+- `Coldstar_PLATE2_limbs.stl` — 20 pieces (L + mirrored R). Unaffected by the base fix.
+- `ColdstarBase_60mm.stl` — standalone 60 mm base.
+- Build script: `scripts/coldstar_base_60mm.py`.
+
+The base is a plain flat cylinder (h = 3 mm, 160 sections, 640 tris) sitting alone at
+Y 60.8–110.8 while every other part is in Y 6–54.8, so the swap is a clean bbox lift-and-
+replace — no other geometry is touched. Verified: tri count and body count identical
+before and after (232,816 / 27), new disc measures exactly 60.00 × 60.00 × 3.00 mm, and
+the script hard-fails if the bbox selection catches anything other than the 640 disc faces
+or if the enlarged disc would overlap a neighbouring part.
+
+## ✅ 92 mm variant — print-checked and base-fixed (2026-08-19)
+
+**Deliverable: `TaU/coldstar_print/Commander_92mm_60mmBASE_FIXED.stl`**
+On Drive as **`TAU ARMY/Commander/Commander_1.1_claude_base-fix.stl`**. — 612,379 faces,
+68.56 × 88.40 × **91.65 mm**, resting on Z = 0.
+Source was the user's own Blender export `~/Downloads/Commander_92mm_60mmBASE.stl` (92.00 mm).
+Build script: `scripts/commander_92mm_base_fix.py`.
+
+### The bug: two stacked base discs
+The export carried **two concentric discs**, both centred at (6.80, 12.90):
+
+| disc | dia | z range |
+|---|---|---|
+| correct | 60.00 mm | 0.350 .. 4.350 |
+| leftover | 58.00 mm | 0.000 .. 4.600 |
+
+The 58 mm one was taller in *both* directions — 0.35 mm proud below, 0.25 mm above. Printed
+as-is that is a 58 mm plateau standing inside a 1 mm ledge, with only the 58 mm disc touching
+the plate. Almost certainly the 60 mm disc was added in Blender without deleting the original.
+
+**Fix:** drop the 58 mm disc; drop the 16 degenerate 1–2 face shells (24 faces) that sat at
+z 0.000–1.469 and would otherwise have become the lowest geometry and made the model rock;
+translate everything −0.350 mm. Verified: plate contact exactly **60.000 mm** dia at
+(6.80, 12.90), both hooves still sunk 1.02 mm into the disc, min z = 0.
+
+**Lesson: check for a duplicate base after any user Blender round-trip.** A bbox-based base
+swap leaves the old disc behind if the user re-added the new one manually. Cheap test —
+count shells whose XY extents are within a few mm of the target base diameter.
+
+### Print check results (92 mm, unchanged by the fix)
+- **No reinforcement needed** — survives 0.8 mm erosion as one connected fragment
+  (largest 440,368 of 440k kept voxels), so all joint necks ≥ 1.6 mm. Same as the 87 mm build.
+  The standing "never fillet this model again" rule holds at this scale too.
+- Overhangs: 18.7% of surface area steeper than 45°, of which **9.3% above the base** —
+  arms, thrusters, wing tips. Supports required, normal for the pose.
+- Thin members reappear as separate crumbs at 2.4 mm erosion (barrels, wing tips, hands) —
+  design-inherent, print with good supports rather than thickening.
+- Stable: centre of mass 4.97 mm off base centre, base radius 30 mm.
+- **Still carries ~3,270 sliver shells ≤50 faces** (513 of them ≤8 faces) from the export.
+  Harmless material-wise; Bambu Studio may warn. Not cleaned — only the sub-base ones were.
+
 ## ⚠️ KEY FINDING: this model did NOT need reinforcement — the joints were already solid
 Measured, not assumed. **Do not add fillets to this model again.**
 - Voxel-fill @0.4 mm + `binary_erosion`: the model survives **0.8 mm erosion as ONE connected fragment**. Every part-to-part joint has a neck ≥ ~1.6 mm.
@@ -44,5 +101,14 @@ These are slender *members*, not joints. Thickening them would change the silhou
 - Identification tricks: **cumulative face-area signature** to find known parts in a merged mesh; **contiguous face-index runs** to isolate one object (Blender writes objects sequentially → last block = last object; that's how the head was found at faces 420219–520076).
 - Parts are open shells → boolean union fails; multi-shell overlap slices fine. For a watertight solid, voxel-remesh (remember `apply_transform(vg.transform)` — marching_cubes output is in voxel-index units).
 
+## Base size — **60 mm round** (resolved 2026-08-19)
+
+The GW T'au Commander box (XV85 Enforcer / XV86 Coldstar) ships **"77 components ... and
+one Citadel 60mm Round base"**. Checked against two independent retailer listings of the
+kit's own contents line. `SKILL.md` §6 was right; the 50 mm figure that used to sit in
+this file was wrong — that is the **Crisis** suit's base. Commander ≠ Crisis.
+
+Everything built before that date carried a 50 mm disc. Corrected deliverable below.
+
 ## Scale reference
-87 mm as built (user's choice). GW T'au Commander ≈ 65–70 mm on a **50 mm round base**; uniform ~0.80 scale in the slicer reaches game scale. Superseded Claude-built version `Coldstar_50mm_FINAL.stl` = 71.1 mm on a generated 50 mm base (stance narrowed 14°/leg, 34 joint bridges).
+87 mm as built (user's choice). GW T'au Commander ≈ 65–70 mm on a **60 mm round base**; uniform ~0.80 scale in the slicer reaches game scale. The superseded Claude-built `Coldstar_50mm_FINAL.stl` (71.1 mm, stance narrowed 14°/leg, 34 joint bridges) sits on a 50 mm base and is wrong on that count — it is not on this machine anyway.

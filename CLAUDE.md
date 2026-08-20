@@ -85,13 +85,6 @@ a heel spur trailing. A human-style forward knee bend reads instantly wrong.
   reasoning from a related unit. Commander ≠ Crisis; that exact mix-up caused a wrong
   deliverable.
 
-### ⚠️ Unresolved discrepancy — check before the next Commander build
-
-`SKILL.md` §6 lists the T'au Commander (XV85/XV86 Coldstar) on a **60 mm** round base.
-`notes/Coldstar-Commander-notes.md` says **50 mm**. These contradict each other and one
-of them is wrong. Resolve it by searching the official kit contents before building or
-scaling any Commander, then correct whichever file is wrong and delete this section.
-
 ## Keeping notes current
 
 After any build that produces a deliverable or teaches something, update the model's
@@ -111,3 +104,23 @@ notes/                     per-model build notes  <- read the relevant one first
 scripts/                   render.py, blender.sh, plus per-model build scripts
 TaU/                       the kits themselves (gitignored — large binaries)
 ```
+
+## Saving models to Google Drive
+
+Drive is mounted locally at
+`~/Library/CloudStorage/GoogleDrive-amauryft@gmail.com/My Drive/` — kit files live under
+`TAU ARMY/<Model>/`. **Copy files in with `cp`**, never the Drive MCP upload tool: that
+one base64s the whole STL into context and a 100 MB kit file will not fit.
+
+**Naming convention for anything Claude saves there:**
+
+```
+[Name]_[major].[minor]_claude_[operation].stl
+```
+
+e.g. `StarSythe_1.1_claude_seat-and-scale.stl`, `Commander_1.1_claude_base-fix.stl`.
+Major = model lineage (bump only when the source model changes), minor increments once
+per Claude operation, operation is a short kebab-case description. Check the folder for
+the highest existing minor and increment. Local working files under `TaU/` keep their
+existing project names — this applies to Drive only. Record the exact Drive filename in
+the model's `notes/` file alongside the local path.

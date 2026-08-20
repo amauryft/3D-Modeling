@@ -5,8 +5,9 @@ Update it after any build that produces a deliverable or teaches something.
 
 | Model | Note | Status | Base |
 |---|---|---|---|
-| **Coldstar Commander** (XV86) | `Coldstar-Commander-notes.md` | ✅ finished — `Commander_HIDDEN_REINFORCED.stl`, 87 mm | ⚠️ 50 vs 60 mm — unresolved, see CLAUDE.md |
+| **Coldstar Commander** (XV86) | `Coldstar-Commander-notes.md` | ✅ finished — print plate `Coldstar_PLATE1_body_60mm.stl` + `Coldstar_PLATE2_limbs.stl` | **60 mm round** ✅ resolved |
 | **Pathfinder squad** ×10 | `Pathfinder-squad-notes.md` | ✅ finished — plates A + B, heads fixed, launcher & ions removed | 25 mm round |
+| **StarSythe** (Crisis-suit proxy) | `StarSythe-notes.md` | ✅ arms seated + scaled — `StarSythe_SEATED_50mmBASE.stl` | **50 mm round** ✅ resolved |
 | **Crisis Battlesuit** (XV8) | `CrisisBattlesuit-build-notes.md` | ✅ plate ready — `CrisisBattlesuit_FULL_plate.stl` | 50 mm round |
 | **Archerfish** (XV88 Broadside) | `Archerfish-assembly-notes.md` | ✅ assembled, shoulder rail rifles | not recorded |
 | **Orca / Scorpionfish** dropship | `Orca-assembly-notes.md` | ✅ assembled + base/socket | 120×92 mm oval |
@@ -14,8 +15,6 @@ Update it after any build that produces a deliverable or teaches something.
 
 ## Open threads
 
-- **Coldstar base size** — the skill says 60 mm, the Coldstar note says 50 mm.
-  Resolve against the official kit contents before the next Commander build.
 - **Archerfish** — hands omitted (open wrist sockets); other loadouts, 4-arm, braced
   legs and alternate heads all still buildable with the same pipeline.
 - **Ion rifles** — 3 printed rifles to be physically kitbashed onto the 3 rail

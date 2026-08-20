@@ -598,3 +598,30 @@ longer exist on disk. **The repo never held any of them** — `TaU/` is gitignor
 
 The rock removal is lineage-independent: the rock sits below z 11 and nothing above z 28
 ever moved it, so the same seed (−10.2, −12.9) and disc top (z 4.25) work on any of these.
+
+## ⚠️ Correction: the 15° torso twist damaged the back tanks
+
+Spotted by the user in a Blender screengrab — the back tanks are visibly twisted. Two
+distinct errors, both mine, and neither caught by any check I ran:
+
+**1. The detached shells should not have been rotated rigidly.** Both straddle the ramp
+band: tank z 22.8…47.1, cannon z 18.7…53.3, ramp 28 → 40. I rotated each rigidly by the
+full 15°, so each matched the torso only above z 40 — below that the torso had turned
+less (0° at z 28). The tank in particular is mounted on the back, not the twisting upper
+torso, so it should not have moved at all. The cannon's contact dropping 25 % was the
+symptom; I explained it away as expected instead of treating it as the warning it was.
+
+**2. Rigid features inside the band were sheared.** 140,309 body vertices — **19 % of the
+shell** — sit between z 28 and 40, averaging 10.9 mm from the twist axis and reaching
+25.4 mm. Anything rigid spanning the band takes the full 15° across its own height: at
+25.4 mm that is **6.6 mm of sideways displacement**. Boxy tanks welded to the back bent.
+
+**The lesson, now in `CLAUDE.md`:** a graded twist is not a free alternative to cutting.
+It trades a visible seam for invisible shear, and invisible is worse — it damaged parts
+that were never inspected, and the verification I did run (base, min z, legs unmoved,
+erosion) all passed while it happened. Before twisting, check the ramp band for rigid
+features and for shells that cross it. On a hard-surface mech there always are.
+
+The user's own conclusion is the right one: cut the model at the correct place. Cutting is
+cheap and accurate when *they* do it in Blender, and every time that loop has been used
+here it has taken one pass.

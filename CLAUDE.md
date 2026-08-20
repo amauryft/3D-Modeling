@@ -81,10 +81,18 @@ a heel spur trailing. A human-style forward knee bend reads instantly wrong.
   inventing geometry — a collar, a cap, a lid. Every invention reads as one (StarSythe
   shoulder: four passes, all rejected; see `notes/StarSythe-notes.md`). What *does* work
   on welded geometry: **deleting** a feature and plugging the scar (the StarSythe rock,
-  one pass, invisible), **deforming** it with a graded transform that cuts nothing (the
-  15° torso twist), and measuring anything at all. The test is whether the operation
-  creates a new open boundary. If a welded part must be *moved*, the user cuts it in
-  Blender and hands it back — then Claude seats, verifies and print-preps it.
+  one pass, invisible) and measuring anything at all. If a welded part must be *moved*,
+  the user cuts it in Blender at the right place and hands it back — then Claude seats,
+  verifies and print-preps it. That loop has been one pass every time it was used.
+- **A graded twist is not a free alternative to cutting.** It opens no boundary, but it
+  shears everything inside the ramp band — including rigid sub-objects and any separate
+  shell that straddles the band. On the StarSythe 15° twist, 19 % of the body shell fell
+  in the band and back-mounted tanks bent by up to 6.6 mm at the far edge, while the two
+  detached shells (spanning z 22.8–47.1 and 18.7–53.3) were rotated rigidly and so no
+  longer matched the torso below z 40. **Before twisting, check the band for rigid
+  features and for shells that cross it.** On a hard-surface mech there usually are some,
+  which means cutting — by the user — is the honest answer. A seam you can see beats
+  shear you cannot.
 - **Paired parts must be true mirrors** (`apply_scale([-1,1,1])` + `.invert()`), not
   rotated copies, and mirrored across the *body's* plane, not the world axis — posed
   models have yaw. Users notice immediately.

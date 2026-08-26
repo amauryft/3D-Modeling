@@ -24,6 +24,22 @@ Claude's jobs: exact registration, mirroring, numeric seating/levelling, gap ana
 scale and base compliance, verified hidden reinforcement, verification renders.
 User's jobs: pose, artistic placement, what looks right.
 
+## The printer
+
+**Bambu Lab A2L, 0.2 mm nozzle.** Bed **330 × 320 mm**, 325 mm of height. Read out of
+the user's own Bambu project file (`Metadata/project_settings.config`:
+`printer_settings_id = Bambu Lab A2L 0.2 nozzle`, `nozzle_diameter = ['0.2']`,
+`printable_area = 330x320`), confirmed by the user 2026-08-25.
+
+**0.2, not 0.4.** Everything printable is judged against one extrusion width, so getting
+this wrong shifts every neck, wall and thin-feature verdict by a factor of two — in the
+pessimistic direction, which quietly invents problems. A 0.8 mm neck is *four* extrusion
+widths here, not two. Older notes that reason from a 0.4 mm nozzle predate this being
+checked; their conclusions are all conservative rather than wrong.
+
+The bed is big. Five 32 mm miniatures with 15 mm of clearance use under 130 mm of it —
+plate layout is never the constraint on this machine.
+
 ## Environment
 
 **First run on a machine, or anything broken: use the `workshop-setup` skill.** It

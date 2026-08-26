@@ -32,7 +32,7 @@ from scipy.optimize import minimize
 SLAB = 0.4
 PITCH = 0.25
 NECKS = [0.8, 1.6, 2.4]
-NOZZLE = 0.4
+NOZZLE = 0.2          # Bambu A2L 0.2 mm nozzle; was 0.4 before it was checked
 
 
 def log(*a):

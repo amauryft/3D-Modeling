@@ -214,6 +214,26 @@ whole round of unnecessary, visible fillets.
 **Bounding-box unchanged ≠ invisible.** A bead can bulge badly in a shallow crevice
 without moving the bbox by a micron.
 
+**A voxel metric finer than its own pitch is not a measurement.** `G & (edt <= 0.2)`
+— "material thinner than one extrusion" — returns exactly 0.0 mm³ on every
+model when the lattice pitch is 0.25 mm, because the smallest non-zero distance an
+interior cell can have IS the pitch. It read a clean 0.0 on the Ghostkeel and on the
+Stealth Suit and meant nothing either time. Measure thinness by *opening* (no ball of
+radius t/2 fits inside), and never ask a lattice about features under ~2 of its cells.
+
+**Nearest-neighbour distance between two point samples has a floor.** Two independent
+random samples of the *same* surface sit about one sample spacing apart — ~0.7 mm at
+6 k samples on a 60 mm figure — so a point-to-point residual can never read zero, even
+for a bit-identical copy. It once scored a figure 0.71 mm away from itself. Use it to
+*locate* a best fit (fast, and the floor is constant), then re-measure the residual
+point-to-**surface**, both directions, which has no floor. See `scripts/pose_match.py`.
+
+**Pitch has to scale with the model.** 0.25 mm on a 105 mm Ghostkeel is not 0.25 mm on
+a 32 mm mini — it is three times coarser in relative terms, and coarse voxels merge
+what fine ones separate. The Stealth Suit's welded solid read "one fragment down to a
+2.4 mm neck" at 0.25 mm pitch and "splits at 1.6 mm" at 0.08 mm. The finer answer is
+the true one.
+
 ### If reinforcement is genuinely needed: strictly-hidden method
 
 Anything centred *on* a seam protrudes into the crevice and will be seen. Instead:

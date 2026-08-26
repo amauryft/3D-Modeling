@@ -11,6 +11,8 @@ Update it after any build that produces a deliverable or teaches something.
 | **Crisis Battlesuit** (XV8) | `CrisisBattlesuit-build-notes.md` | ✅ plate ready — `CrisisBattlesuit_FULL_plate.stl` | 50 mm round |
 | **Archerfish** (XV88 Broadside) | `Archerfish-assembly-notes.md` | ✅ assembled, shoulder rail rifles | not recorded |
 | **Orca / Scorpionfish** dropship | `Orca-assembly-notes.md` | ✅ assembled + base/socket | 120×92 mm oval |
+| **Ghostkeel** (XV95) | `Ghostkeel-notes.md` | ✅ cleaned + holes closed — `Ghostkeel_1.1_claude_clean-and-close.stl` (Drive `TAU ARMY/Ghostkeel/`). No reinforcement needed; measured. | **105 × 70 mm oval** ✅ verified |
+| **Stealth Suits** (XV25) ×5 | `StealthSuit-notes.md` | ✅ cleaned, rescaled and welded — **all five done** — `StealthSuitFusion_1.4` (ours) + `StealthSuitFig1Burst_1.1` / `Fig2Fusion` / `Fig3Burst` / `Fig4Burst`, all 400 k faces / 20 MB, 1 body, exact 32 mm base, feet unified 1.0 mm into the base. v1.4 supersedes v1.3 (seating changed). Loadout: 2 fusion, 3 burst. Plated for print: `PLATE_StealthSuits_A_burst_x3` (3) + `PLATE_StealthSuits_B_fusion_x2` (2), STL and 3MF. No reinforcement needed; measured twice. | **32 mm round** ✅ verified |
 | **Ion Rifle** (scratch-modelled) | `IonRifle-model-notes.md` | ✅ modelled, 28 mm; physical kitbash planned | n/a (part) |
 
 ## Open threads
@@ -19,6 +21,16 @@ Update it after any build that produces a deliverable or teaches something.
   legs and alternate heads all still buildable with the same pipeline.
 - **Ion rifles** — 3 printed rifles to be physically kitbashed onto the 3 rail
   Pathfinders (trim the rail rifle, glue the ion rifle into the moulded hands).
+- **Ghostkeel** — the assembled file's loadout is fixed. A loadout swap (fusion
+  collider, burst cannons) means re-assembling from `TaU/ghostkeel/files/`. The GW
+  kit's two stealth drones are absent from the model. Drive also holds an unrelated
+  second Ghostkeel under `TAU ARMY/Ghostkeel suit 3/` — resin-plated, untouched.
+- **Stealth Suits** — all five processed. Left undone deliberately: equalising the two
+  feet *within* a figure (fig 0 is 2.0/3.5 mm, fig 3 is 2.0/2.5 mm) — that is a pose
+  change, not a mechanical one.
+- **Boolean union** — still unavailable on these kits even after every shell is closed:
+  multiplicity-4 folds make four Stealth Suit shells non-volumes. Voxel remesh remains
+  the only weld. Removing folds would change that; nobody has tried.
 - **Cadre Fireblade** — not owned. Candidate proxy identified on Cults3D; 40 mm base.
 - **Orca full-size** — `Orca_SHIP_socket.stl` is the whole 397 mm ship in one piece and
   only prints as-is scaled down. Full-size needs the belly socket cup as a separate

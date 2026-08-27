@@ -13,3 +13,4 @@ lxml>=5.0               # trimesh 3MF reader (Bambu Studio project files)
 scikit-image>=0.22    # marching cubes for the voxel-remesh weld
 mapbox_earcut>=1.0     # polygon triangulation for capping boundary loops (scripts/ghostkeel_repair.py)
 # NOT bpy — drive the user's real Blender via scripts/blender.sh instead.
+shapely>=2.0            # section polygon areas / unions (scripts/piranha_repair.py verification)

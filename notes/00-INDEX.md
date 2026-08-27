@@ -13,6 +13,7 @@ Update it after any build that produces a deliverable or teaches something.
 | **Orca / Scorpionfish** dropship | `Orca-assembly-notes.md` | ✅ assembled + base/socket | 120×92 mm oval |
 | **Ghostkeel** (XV95) | `Ghostkeel-notes.md` | ✅ cleaned + holes closed — `Ghostkeel_1.1_claude_clean-and-close.stl` (Drive `TAU ARMY/Ghostkeel/`). No reinforcement needed; measured. | **105 × 70 mm oval** ✅ verified |
 | **Stealth Suits** (XV25) ×5 | `StealthSuit-notes.md` | ✅ cleaned, rescaled and welded — **all five done** — `StealthSuitFusion_1.4` (ours) + `StealthSuitFig1Burst_1.1` / `Fig2Fusion` / `Fig3Burst` / `Fig4Burst`, all 400 k faces / 20 MB, 1 body, exact 32 mm base, feet unified 1.0 mm into the base. v1.4 supersedes v1.3 (seating changed). Loadout: 2 fusion, 3 burst. Plated for print: `PLATE_StealthSuits_A_burst_x3` (3) + `PLATE_StealthSuits_B_fusion_x2` (2), STL and 3MF. No reinforcement needed; measured twice. | **32 mm round** ✅ verified |
+| **Piranha** (TX-4) | `Piranha-notes.md` | ✅ reprint-ready — `Piranha_fixed.stl` (Drive `Piranha_1.5_claude_stem-mushroom.stl`). First print lost a wing: five of the seven shells were floating in mid-air with 0.22–0.78 mm gaps, and the pylon necked to Ø2.60 mm at the hull junction. Both fixed and measured. | **60 mm round** (large flying base) ✅ verified & fitted — disc Ø60.000 on the stem axis, rock rim pulled inside it |
 | **Ion Rifle** (scratch-modelled) | `IonRifle-model-notes.md` | ✅ modelled, 28 mm; physical kitbash planned | n/a (part) |
 
 ## Open threads
@@ -28,6 +29,10 @@ Update it after any build that produces a deliverable or teaches something.
 - **Stealth Suits** — all five processed. Left undone deliberately: equalising the two
   feet *within* a figure (fig 0 is 2.0/3.5 mm, fig 3 is 2.0/2.5 mm) — that is a pose
   change, not a mechanical one.
+- **Piranha** — base is done and bed-ready: Ø60 disc square to the model (was 3.4644°
+  off the stem), rock rim pulled inside it, face flat on z = 0 and centred on the stem.
+  Import at 100 % and do **not** re-apply the old project's ~3° rotation. The
+  steel-pin-through-the-pylon option is designed but not built. See `Piranha-notes.md`.
 - **Boolean union** — still unavailable on these kits even after every shell is closed:
   multiplicity-4 folds make four Stealth Suit shells non-volumes. Voxel remesh remains
   the only weld. Removing folds would change that; nobody has tried.

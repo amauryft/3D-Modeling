@@ -34,7 +34,13 @@ SCALE = 25.4 * 0.94485931415983615
 
 PEN_WING = 0.8      # mm of interpenetration for the wing root
 PEN_WEAPON = 1.0    # mm for each weapon pod
-PYLON_XY = (0.0, 0.0)
+# The pylon is NOT on the model's centreline -- its axis sits at about (+1.59, +0.11),
+# measured from raw vertices.  A sleeve centred on (0, 0) leaves the original rod
+# breaking out through one side by up to 0.84 mm, which prints as a ridge down the
+# stem.  Everything that keys off the stem -- sleeve, mushroom, base disc, rim pull --
+# is placed on the measured axis instead.  Measure it from vertices, never from
+# to_planar() loop centroids: those are in that call's own 2D frame and lie.
+PYLON_AXIS_BAND = (-19.0, -5.0)   # model z where the pylon is the only thing near it
 PYLON_R = 3.0       # mm -> Ø6.0 pylon, up from Ø3.09 at the neck
 PYLON_BOTTOM = -26.5        # buried in the base disc; no bottom flare -- a cone there
                             # hangs clear of the rock and prints as a floating skirt.
@@ -48,7 +54,12 @@ PYLON_BOTTOM = -26.5        # buried in the base disc; no bottom flare -- a cone
 # containment along the axis -- so the cap is a fillet and a stress-riser killer rather
 # than a spreader plate; there is no cavity for it to spread load into.
 MUSHROOM_R = 6.5            # mm -> Ø13 cap
-MUSHROOM_BURY = 2.6         # mm of cap buried in the solid hull above the underside
+MUSHROOM_BURY = 5.0         # mm of cap buried in the solid hull above the underside.
+                            # The hull is 100 % solid through the cap footprint from
+                            # z +2.5 to +12.7, so burying deeper is free -- the union is
+                            # unchanged up there. What earns its keep is covering the
+                            # z +0.56 to +2.5 transition, where the hull is only
+                            # 4-93 % solid.
 
 # The base disc (shell 6) as authored is a 32-sided cylinder Ø64.55, tilted 3.065 deg
 # off the model's +Z -- 3.464 deg off the pylon axis -- and sitting 2.237 mm off that
@@ -116,17 +127,17 @@ def fit_disc_frame(disc):
     h = (v - c) @ axis
     thick = h.max() - h.min()
     r_old = np.linalg.norm((v - c) - np.outer(h, axis), axis=1).mean()
-    return axis, c, thick, r_old, np.linalg.norm(c[:2])
+    return axis, c, thick, r_old
 
 
-def square_base_frame(authored_axis, c):
-    """The corrected base frame: normal to the model's +Z, on the pylon axis, at the
-    authored disc's own mid-plane height."""
+def square_base_frame(authored_axis, c, ax):
+    """The corrected base frame: normal to the model's +Z, on the measured pylon axis,
+    at the authored disc's own mid-plane height."""
     axis = np.array([0.0, 0.0, 1.0])
-    ctr = np.array([0.0, 0.0, c[2]])
+    ctr = np.array([ax[0], ax[1], c[2]])
     print(f'base squared up: disc normal was {np.degrees(np.arccos(authored_axis[2])):.4f}° '
           f'off model +Z (3.4644° off the stem) -> now 0.0000°; '
-          f'mid-plane kept at z = {c[2]:.3f}')
+          f'mid-plane kept at z = {c[2]:.3f}, centre on the pylon axis')
     return axis, ctr
 
 
@@ -187,7 +198,29 @@ def refit_base_disc(axis, ctr, thick, r_old, off, dia=BASE_DIA, sides=BASE_SIDES
     return m
 
 
-def hull_underside(hull, r_lo=3.0, r_hi=10.0, z_from=-3.0):
+def pylon_axis(hull, band=PYLON_AXIS_BAND):
+    """The pylon's real centreline, from raw vertices in the band where nothing else
+    is near it. Slab bbox centres, averaged -- robust and frame-free."""
+    v = hull.vertices
+    cs = []
+    for z0 in np.arange(band[0], band[1], 0.5):
+        k = ((v[:, 2] >= z0) & (v[:, 2] < z0 + 0.5)
+             & (np.hypot(v[:, 0], v[:, 1]) < 8.0))
+        if not k.any():
+            continue
+        vv = v[k]
+        cs.append([(vv[:, 0].min() + vv[:, 0].max()) / 2,
+                   (vv[:, 1].min() + vv[:, 1].max()) / 2])
+    ax = np.array(cs).mean(0)
+    r = np.hypot(v[:, 0] - ax[0], v[:, 1] - ax[1])
+    k = (v[:, 2] > band[0] - 3) & (v[:, 2] < band[1] + 2) & (r < 8.0)
+    print(f'pylon axis measured at ({ax[0]:+.4f}, {ax[1]:+.4f}); '
+          f'max rod radius about it {r[k].max():.3f} mm '
+          f'(verify() checks the rod against the actual sleeve profile)')
+    return ax
+
+
+def hull_underside(hull, cx, cy, r_lo=3.0, r_hi=10.0, z_from=-3.0):
     """Height of the hull's underside around the stem, by ray casting straight up.
 
     Measured rather than assumed: guessing this wrong is exactly how the first sleeve
@@ -196,7 +229,8 @@ def hull_underside(hull, r_lo=3.0, r_hi=10.0, z_from=-3.0):
     zs = []
     th = np.radians(np.arange(0, 360, 10))
     for r in np.arange(r_lo, r_hi + 0.01, 0.5):
-        o = np.column_stack([r * np.cos(th), r * np.sin(th), np.full(len(th), z_from)])
+        o = np.column_stack([cx + r * np.cos(th), cy + r * np.sin(th),
+                             np.full(len(th), z_from)])
         d = np.tile([0.0, 0.0, 1.0], (len(th), 1))
         loc, idx, _ = hull.ray.intersects_location(o, d, multiple_hits=True)
         for i in range(len(th)):
@@ -211,8 +245,9 @@ def hull_underside(hull, r_lo=3.0, r_hi=10.0, z_from=-3.0):
 
 
 def mushroom_profile(zh):
-    """Column -> concave fillet -> cap, keyed to the measured hull underside."""
-    return [(PYLON_BOTTOM, PYLON_R),
+    """Foot -> column -> concave fillet -> cap, keyed to the measured hull underside."""
+    return [(PYLON_BOTTOM, 3.4),          # wider foot, buried in the rock and the disc
+            (-20.0, PYLON_R),
             (zh - 2.3, PYLON_R),
             (zh - 1.3, 3.6),
             (zh - 0.7, 4.6),
@@ -246,7 +281,7 @@ def make_sleeve(profile, cx, cy, sections=64):
     return m
 
 
-def verify(sh, sleeve, zh):
+def verify(sh, sleeve, zh, pax, profile):
     """Prove every joint is really fused. Zero here means the part will fall off."""
     from shapely.geometry import Point, Polygon
     from shapely.ops import unary_union
@@ -276,7 +311,24 @@ def verify(sh, sleeve, zh):
     #     it, so the sleeve reads smaller than it is;
     #   - the scan has to run past the hull underside. Stopping short is what hid the
     #     Ø2.60 neck through four revisions.
-    mask = Point(0, 0).buffer(12.0, quad_segs=64)
+    # Does the original rod break out of the sleeve anywhere it would be visible?
+    v = sh[0].vertices
+    rr = np.hypot(v[:, 0] - pax[0], v[:, 1] - pax[1])
+    zs = np.array([p[0] for p in profile])
+    rs = np.array([p[1] for p in profile])
+    worst = (-9.9, 0.0)
+    for z0 in np.arange(-20.0, zh - 2.0, 0.5):
+        k = (v[:, 2] >= z0) & (v[:, 2] < z0 + 0.5) & (rr < 8.0)
+        if not k.any():
+            continue
+        d = rr[k].max() - np.interp(z0 + 0.25, zs, rs)
+        if d > worst[0]:
+            worst = (d, z0 + 0.25)
+    verdict = 'clean' if worst[0] <= 0.05 else '*** VISIBLE RIDGE ***'
+    print(f'  old rod vs sleeve, worst breakout over the visible column: '
+          f'{worst[0]:+.3f} mm at z={worst[1]:.2f}  -> {verdict}')
+
+    mask = Point(pax[0], pax[1]).buffer(12.0, quad_segs=64)
     parts = sh + [sleeve]
     best = (1e9, 0.0)
     for z in np.arange(-26.0, zh + 3.01, 0.25):
@@ -325,8 +377,10 @@ def main(src, outdir):
     assert len(sh) == 7, f'expected 7 shells, got {len(sh)}'
     print(f'loaded {len(m.faces)} faces -> {len(sh)} shells, {np.round(m.extents,2)} mm\n')
 
-    authored_axis, c, thick, r_old, off = fit_disc_frame(sh[6])
-    axis, ctr = square_base_frame(authored_axis, c)
+    pax = pylon_axis(sh[0])
+    authored_axis, c, thick, r_old = fit_disc_frame(sh[6])
+    axis, ctr = square_base_frame(authored_axis, c, pax)
+    off = float(np.linalg.norm(c[:2] - pax))
     sh[0] = pull_rock_rim(sh[0], axis, ctr)
     sh[6] = refit_base_disc(axis, ctr, thick, r_old, off)
 
@@ -341,15 +395,15 @@ def main(src, outdir):
             sh[s].apply_translation(t)
 
 
-    zh = hull_underside(sh[0])
+    zh = hull_underside(sh[0], *pax)
     profile = mushroom_profile(zh)
-    sleeve = make_sleeve(profile, *PYLON_XY)
+    sleeve = make_sleeve(profile, *pax)
     print(f'pylon sleeve: Ø{2*PYLON_R:.1f} column z {profile[0][0]:.1f} to '
           f'{profile[1][0]:.2f}, mushroom to Ø{2*MUSHROOM_R:.1f} at the hull underside '
           f'(z {zh:.2f}), capped at z {profile[-1][0]:.2f}; '
           f'{len(sleeve.faces)} faces, watertight={sleeve.is_watertight}')
 
-    verify(sh, sleeve, zh)      # in the model frame, so the numbers stay comparable
+    verify(sh, sleeve, zh, pax, profile)   # model frame, so numbers stay comparable
 
     if DROP_TO_BED:
         drop_to_bed(sh, sleeve)

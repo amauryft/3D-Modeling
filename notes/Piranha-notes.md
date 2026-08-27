@@ -197,43 +197,35 @@ Load path after, measured the honest way, from base to inside the hull:
 (29.97 → 57 → 119 → 235 → 433 mm²), so there is no neck anywhere.
 **×5.3 area, ×12.3 bending** against the original Ø2.60.
 
-## Deliverables## The neck I under-measured, and the mushroom that fixes it (v1.5)
+## The stem is not on the centreline (v1.6)
 
-**The original neck is Ø2.60 / 5.29 mm² at model z = +0.25, not Ø3.09 at z = −4.75.**
-The pylon was isolated with a crop of `z < -4.0`, so the scan stopped 4 mm below the
-rod's actual top and never saw the thinnest part. Everything downstream inherited it:
-the sleeve was built to end at z = −2.5 on the assumption the hull was there, but the
-hull's underside is at **z = +0.56**. So v1.1–v1.4 all shipped with the Ø2.60 neck still
-in place and a **conical flare hanging in mid-air 3 mm below the hull**, joined to it by
-nothing but the original thin rod. The user spotted it by asking for the mushroom.
+The user saw a ridge running down the printed stem: the original rod breaking out
+through the side of the sleeve. Cause — **the pylon's axis is at (+1.5899, +0.1086),
+not (0, 0)**, and I had placed the sleeve, the mushroom, the base disc and the rim-pull
+centre all on the origin. The rod protruded by up to **0.84 mm** on the +X side at the
+bottom of the column, tapering to 0.05 mm near the top. That is the bump.
 
-Two measurement traps caused and then hid this, both now guarded in `verify()`:
+Why the axis was wrong: the early "pylon is centred on (0,0) to within 0.2 mm" reading
+came from `to_planar()` loop centroids, which are in that call's own 2D frame. **Measure
+an axis from raw vertices, never from `to_planar()` centroids.** Same root cause as the
+fake 30 mm lean.
 
-1. **`to_planar()` picks its own 2D frame.** A mask disc at "(0, 0)" is applied in *that*
-   frame, not world XY, so it lands somewhere else. Pass
-   `to_2D=translation_matrix([0, 0, -z])` to force the planar frame to world XY. This is
-   also why early attempts to track the pylon by loop centroid produced a fake 30 mm
-   lean.
-2. **`polygons_full` on a merged mesh reads an enclosed shell's loop as a HOLE and
-   subtracts it.** With the Ø4 pylon inside the Ø6 sleeve it reported 29.39 − 6.12 =
-   23.27 mm², *less than the sleeve alone*. Section each solid **separately** and
-   `unary_union` the polygons afterwards.
+v1.6 puts everything that keys off the stem on the measured axis — sleeve, mushroom,
+hull-underside ray cast, base disc, rim-pull centre. The column stays Ø6.0; no extra
+bulk was needed, it just had to be in the right place. `verify()` now proves it:
+**worst breakout −0.115 mm** (the rod sits *inside* the sleeve everywhere on the visible
+column). The sleeve also gains a Ø6.8 foot taper below z −20, buried in the rock and
+the disc.
 
-**The fix** — `hull_underside()` ray-casts 540 rays up from below to find the hull's
-underside (z = 0.562, measured, not assumed), and `mushroom_profile()` keys the sleeve
-to it: Ø6 column to z = zh−2.3, a concave fillet opening through Ø7.2, Ø9.2, Ø11.6 to
-**Ø13 exactly at the underside**, then Ø13 capped 2.6 mm up inside the hull.
+Side effects, both improvements: the base now sits on the true stem axis (it moved
+0.891 mm, not the 2.234 mm reported in v1.2–v1.5, which was measured from the origin),
+and the rim pull needs less compression about the better centre — ×0.714 instead of
+×0.634, so the rock keeps more of its size.
 
-**The hull is solid there** — containment along the axis gives solid from z = +2.16 to
-+12.66, and 96 % of the area within r < 12 mm is material. So the cap is a *fillet and
-stress-riser killer*, not a spreader plate: there is no cavity for it to spread load
-into, and a bigger hat would buy nothing. What buys the strength is simply that the
-column now reaches the hull at full diameter instead of tapering to Ø2.60.
-
-Load path after, measured the honest way, from base to inside the hull:
-**narrowest 28.26 mm² / Ø6.00** — and it rises monotonically from there into the hull
-(29.97 → 57 → 119 → 235 → 433 mm²), so there is no neck anywhere.
-**×5.3 area, ×12.3 bending** against the original Ø2.60.
+**Cap burial raised to 5.0 mm.** The hull is 100 % solid through the Ø13 cap footprint
+from z +2.5 to +12.7, so going deeper is geometrically free — the union up there is
+unchanged. What earns its keep is covering z +0.56 to +2.5, where the hull is only
+4–93 % solid.
 
 ## Deliverables## The neck I under-measured, and the mushroom that fixes it (v1.5)
 
@@ -272,22 +264,121 @@ Load path after, measured the honest way, from base to inside the hull:
 **narrowest 28.26 mm² / Ø6.00** — and it rises monotonically from there into the hull
 (29.97 → 57 → 119 → 235 → 433 mm²), so there is no neck anywhere.
 **×5.3 area, ×12.3 bending** against the original Ø2.60.
+
+## The stem is not on the centreline (v1.6)
+
+The user saw a ridge running down the printed stem: the original rod breaking out
+through the side of the sleeve. Cause — **the pylon's axis is at (+1.5899, +0.1086),
+not (0, 0)**, and I had placed the sleeve, the mushroom, the base disc and the rim-pull
+centre all on the origin. The rod protruded by up to **0.84 mm** on the +X side at the
+bottom of the column, tapering to 0.05 mm near the top. That is the bump.
+
+Why the axis was wrong: the early "pylon is centred on (0,0) to within 0.2 mm" reading
+came from `to_planar()` loop centroids, which are in that call's own 2D frame. **Measure
+an axis from raw vertices, never from `to_planar()` centroids.** Same root cause as the
+fake 30 mm lean.
+
+v1.6 puts everything that keys off the stem on the measured axis — sleeve, mushroom,
+hull-underside ray cast, base disc, rim-pull centre. The column stays Ø6.0; no extra
+bulk was needed, it just had to be in the right place. `verify()` now proves it:
+**worst breakout −0.115 mm** (the rod sits *inside* the sleeve everywhere on the visible
+column). The sleeve also gains a Ø6.8 foot taper below z −20, buried in the rock and
+the disc.
+
+Side effects, both improvements: the base now sits on the true stem axis (it moved
+0.891 mm, not the 2.234 mm reported in v1.2–v1.5, which was measured from the origin),
+and the rim pull needs less compression about the better centre — ×0.714 instead of
+×0.634, so the rock keeps more of its size.
+
+**Cap burial raised to 5.0 mm.** The hull is 100 % solid through the Ø13 cap footprint
+from z +2.5 to +12.7, so going deeper is geometrically free — the union up there is
+unchanged. What earns its keep is covering z +0.56 to +2.5, where the hull is only
+4–93 % solid.
+
+## Deliverables## The neck I under-measured, and the mushroom that fixes it (v1.5)
+
+**The original neck is Ø2.60 / 5.29 mm² at model z = +0.25, not Ø3.09 at z = −4.75.**
+The pylon was isolated with a crop of `z < -4.0`, so the scan stopped 4 mm below the
+rod's actual top and never saw the thinnest part. Everything downstream inherited it:
+the sleeve was built to end at z = −2.5 on the assumption the hull was there, but the
+hull's underside is at **z = +0.56**. So v1.1–v1.4 all shipped with the Ø2.60 neck still
+in place and a **conical flare hanging in mid-air 3 mm below the hull**, joined to it by
+nothing but the original thin rod. The user spotted it by asking for the mushroom.
+
+Two measurement traps caused and then hid this, both now guarded in `verify()`:
+
+1. **`to_planar()` picks its own 2D frame.** A mask disc at "(0, 0)" is applied in *that*
+   frame, not world XY, so it lands somewhere else. Pass
+   `to_2D=translation_matrix([0, 0, -z])` to force the planar frame to world XY. This is
+   also why early attempts to track the pylon by loop centroid produced a fake 30 mm
+   lean.
+2. **`polygons_full` on a merged mesh reads an enclosed shell's loop as a HOLE and
+   subtracts it.** With the Ø4 pylon inside the Ø6 sleeve it reported 29.39 − 6.12 =
+   23.27 mm², *less than the sleeve alone*. Section each solid **separately** and
+   `unary_union` the polygons afterwards.
+
+**The fix** — `hull_underside()` ray-casts 540 rays up from below to find the hull's
+underside (z = 0.562, measured, not assumed), and `mushroom_profile()` keys the sleeve
+to it: Ø6 column to z = zh−2.3, a concave fillet opening through Ø7.2, Ø9.2, Ø11.6 to
+**Ø13 exactly at the underside**, then Ø13 capped 2.6 mm up inside the hull.
+
+**The hull is solid there** — containment along the axis gives solid from z = +2.16 to
++12.66, and 96 % of the area within r < 12 mm is material. So the cap is a *fillet and
+stress-riser killer*, not a spreader plate: there is no cavity for it to spread load
+into, and a bigger hat would buy nothing. What buys the strength is simply that the
+column now reaches the hull at full diameter instead of tapering to Ø2.60.
+
+Load path after, measured the honest way, from base to inside the hull:
+**narrowest 28.26 mm² / Ø6.00** — and it rises monotonically from there into the hull
+(29.97 → 57 → 119 → 235 → 433 mm²), so there is no neck anywhere.
+**×5.3 area, ×12.3 bending** against the original Ø2.60.
+
+## The stem is not on the centreline (v1.6)
+
+The user saw a ridge running down the printed stem: the original rod breaking out
+through the side of the sleeve. Cause — **the pylon's axis is at (+1.5899, +0.1086),
+not (0, 0)**, and I had placed the sleeve, the mushroom, the base disc and the rim-pull
+centre all on the origin. The rod protruded by up to **0.84 mm** on the +X side at the
+bottom of the column, tapering to 0.05 mm near the top. That is the bump.
+
+Why the axis was wrong: the early "pylon is centred on (0,0) to within 0.2 mm" reading
+came from `to_planar()` loop centroids, which are in that call's own 2D frame. **Measure
+an axis from raw vertices, never from `to_planar()` centroids.** Same root cause as the
+fake 30 mm lean.
+
+v1.6 puts everything that keys off the stem on the measured axis — sleeve, mushroom,
+hull-underside ray cast, base disc, rim-pull centre. The column stays Ø6.0; no extra
+bulk was needed, it just had to be in the right place. `verify()` now proves it:
+**worst breakout −0.115 mm** (the rod sits *inside* the sleeve everywhere on the visible
+column). The sleeve also gains a Ø6.8 foot taper below z −20, buried in the rock and
+the disc.
+
+Side effects, both improvements: the base now sits on the true stem axis (it moved
+0.891 mm, not the 2.234 mm reported in v1.2–v1.5, which was measured from the origin),
+and the rim pull needs less compression about the better centre — ×0.714 instead of
+×0.634, so the rock keeps more of its size.
+
+**Cap burial raised to 5.0 mm.** The hull is 100 % solid through the Ø13 cap footprint
+from z +2.5 to +12.7, so going deeper is geometrically free — the union up there is
+unchanged. What earns its keep is covering z +0.56 to +2.5, where the hull is only
+4–93 % solid.
 
 ## Deliverables
 
 | what | where |
 |---|---|
 | repaired single-piece model | `TaU/Piranha/Piranha_fixed.stl` |
-| **current**, on Drive | `TAU ARMY/Piranha/Piranha_1.5_claude_stem-mushroom.stl` |
-| superseded (Ø2.60 neck still present) | `Piranha_1.4_claude_square-base-bed-ready.stl` |
+| **current**, on Drive | `TAU ARMY/Piranha/Piranha_1.6_claude_stem-on-true-axis.stl` |
+| superseded (rod ridge on the stem) | `Piranha_1.5_claude_stem-mushroom.stl` |
+| superseded (Ø2.60 neck present) | `Piranha_1.4_claude_square-base-bed-ready.stl` |
 | superseded (base tilted, Ø2.60 neck) | `Piranha_1.3_claude_rock-rim-pull.stl` |
 | superseded (rock overhung the disc) | `Piranha_1.2_claude_base-60mm-recentre.stl` |
 | superseded (Ø64.55 base) | `Piranha_1.1_claude_seat-and-reinforce.stl` |
 
-All kept on Drive at the user's request — **1.5 is the one to print**.
+All kept on Drive at the user's request — **1.6 is the one to print**.
 | the 7 shells, unmodified, for a print-flat-and-glue build | `TaU/Piranha/parts/Piranha_part_*.stl` |
 
-1 443 738 faces, 113.4 × 119.0 × 59.8 mm, 8 bodies (7 shells + sleeve), watertight,
+1 443 866 faces, 113.4 × 119.0 × 59.8 mm, 8 bodies (7 shells + sleeve), watertight,
 sitting on z = 0.
 Overlapping shells slice fine — no boolean union attempted (CLAUDE.md).
 
